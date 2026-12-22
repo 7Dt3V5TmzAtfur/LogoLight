@@ -1,0 +1,20 @@
+{
+  "name": "logolight-local",
+  "owner": {
+    "name": "Ark0N",
+    "url": "https://github.com/Ark0N"
+  },
+  "plugins": [
+    {
+      "name": "logolight",
+      "source": "./logolight",
+      "version": "1.4.0",
+      "description": "Blinks the MacBook's Apple logo when Claude Code finishes a response or waits for you, with the lid closed too.",
+      "displayName": "LogoLight",
+      "author": {
+        "name": "Ark0N",
+        "url": "https://github.com/Ark0N"
+      }
+    }
+  ]
+}

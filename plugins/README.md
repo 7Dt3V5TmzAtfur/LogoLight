@@ -3,7 +3,7 @@
 The Apple logo of a MacBook can show what an AI coding agent is doing, so you can tell from across
 the room that it has finished or is waiting for you, with the lid closed too. The interface is one
 command of the LogoLight app, and each agent needs only a small plugin that runs that command at the
-right moments. The plugins are here: [ZCode's](zcode/) and [pi's](pi/).
+right moments. The plugins are here: [ZCode's](zcode/), [pi's](pi/) and [Claude Code's](claude/).
 
 | The agent is | Signal | The logo |
 |---|---|---|
@@ -85,12 +85,50 @@ pi install ./plugins/pi
 pi loads the package from where it is, so the directory has to stay. `pi remove ./plugins/pi` takes
 it out again. The extension is [`pi/extensions/logolight.ts`](pi/extensions/logolight.ts).
 
+## Claude Code
+
+Claude Code runs hooks at the moments that matter, and each one calls the command:
+
+| Claude Code's hook | Signal |
+|---|---|
+| `UserPromptSubmit` | `working` |
+| `PreToolUse`, before `AskUserQuestion` and `ExitPlanMode` | `waiting` |
+| `PermissionRequest` | `waiting` |
+| `Notification`, for `permission_prompt`, the MCP elicitation dialogs and `agent_needs_input` | `waiting` |
+| `PostToolUse`, `PostToolUseFailure` | `working` |
+| `Stop` | `done` |
+| `Interrupt`, an Esc | `done` |
+| `SessionEnd` | `gone` |
+
+The `idle_prompt` notification, sent a minute after a response when you haven't typed, sends
+nothing: the response's `done` has shown, and no question waits for you. Claude Code hands a hook
+the event as JSON on its standard input, with `session_id` in it, and the launcher takes the
+session from there (ZCode's launcher is given it as an argument instead).
+
+To install the plugin, which works in the terminal, in the desktop app's Code tab and in VS Code:
+
+1. Have this repository on the Mac, e.g. download it and unzip it. The marketplace is `plugins/claude`.
+2. In Claude Code, add that directory as a marketplace, and install the plugin from it:
+
+   ```text
+   /plugin marketplace add /Users/you/Applications/LogoLight/plugins/claude
+   /plugin install logolight@logolight-local
+   ```
+
+   A relative path has to start with `./`; a bare `owner/repo` is read as a GitHub repository.
+3. Start a new session, or run `/reload-plugins`: Claude Code loads a session's hooks when the
+   session starts. The desktop app's ordinary chat window isn't Claude Code, and has no hooks.
+
+The hooks are in [`claude/logolight/hooks/hooks.json`](claude/logolight/hooks/hooks.json). A
+marketplace added from a local path is used where it is, so edits here apply when the next session
+loads the plugin, with nothing to reinstall.
+
 ## Another agent
 
 To write a plugin for another agent, follow [the rules in the interface](../docs/agent-signals.md#writing-a-plugin-for-another-agent):
 which of its events to send which signal for, sending them one at a time, and keeping out of the
-agent's way. The two here are small enough to copy: the ZCode plugin is a `hooks.json` and a shell
-script, the pi plugin one TypeScript file.
+agent's way. The three here are small enough to copy: the ZCode and Claude Code plugins are a
+`hooks.json` and a shell script, the pi plugin one TypeScript file.
 
 ## Seeing what arrives
 

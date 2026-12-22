@@ -1,0 +1,11 @@
+{
+  "name": "logolight",
+  "displayName": "LogoLight",
+  "version": "1.4.0",
+  "description": "Blinks the MacBook's Apple logo when Claude Code finishes a response or waits for you, with the lid closed too.",
+  "author": {
+    "name": "Ark0N",
+    "url": "https://github.com/Ark0N"
+  },
+  "license": "MIT"
+}

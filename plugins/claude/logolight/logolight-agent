@@ -1,0 +1,44 @@
+#!/bin/sh
+# Hands a signal to LogoLight for an AI agent, as Claude Code's hooks do (plugins/README.md):
+#
+#     logolight-agent working|waiting|done|gone [--agent name] [--session id]
+#
+# Claude Code hands a hook the event as JSON on standard input, and its session_id names the
+# session; an argument that names the session itself wins. In a terminal there's no JSON, and the
+# arguments are used as they are.
+#
+# LogoLight is taken from $LOGOLIGHT_APP (the .app bundle) if that's set, and looked for in
+# /Applications and ~/Applications otherwise. Wherever it isn't, nothing happens and nothing is
+# printed: an agent mustn't be held up over a light, nor its output spoiled. Only a terminal is told.
+#
+# The hooks call it through sh, so the file needn't be executable.
+
+case "$*" in
+    *--session*) ;;
+    *)
+        if [ ! -t 0 ]; then
+            event=$(cat)
+            session=$(printf '%s' "$event" |
+                grep -o '"session_id"[[:space:]]*:[[:space:]]*"[^"]*"' | head -n 1 |
+                sed 's/^"session_id"[[:space:]]*:[[:space:]]*"//; s/"$//')
+            [ -n "$session" ] && set -- "$@" --session "$session"
+        fi
+        ;;
+esac
+
+logo=""
+try() { if [ -z "$logo" ] && [ -x "$1/Contents/MacOS/LogoLight" ]; then logo="$1"; fi; }
+if [ -n "${LOGOLIGHT_APP:-}" ]; then
+    try "$LOGOLIGHT_APP"
+else
+    try /Applications/LogoLight.app
+    try "$HOME/Applications/LogoLight.app"
+fi
+
+if [ -z "$logo" ]; then
+    # By hand in a terminal it says so. From a hook, where nothing can be shown, it stays quiet.
+    [ -t 2 ] && echo "logolight-agent: LogoLight.app not found${LOGOLIGHT_APP:+ at $LOGOLIGHT_APP}" >&2
+    exit 0
+fi
+
+exec "$logo/Contents/MacOS/LogoLight" --signal "$@"

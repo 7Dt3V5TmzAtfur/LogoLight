@@ -4,8 +4,9 @@ LogoLight can show on the Apple logo what an AI coding agent is doing, so you ca
 the room, with the lid closed too, that it has finished or is waiting for you. It blinks with the logo
 switched off as well: the logo lights for the blinking only. Any agent can use it:
 the interface is one command of the app, and an agent needs only a small plugin that runs that
-command at the right moments. The plugins for ZCode and for pi are in [`plugins/`](../plugins/README.md),
-with what each of them sends and how to install them. This is the interface itself: what to send,
+command at the right moments. The plugins for ZCode, pi and Claude Code are in
+[`plugins/`](../plugins/README.md), with what each of them sends and how to install them. This is
+the interface itself: what to send,
 what the app does with it, and what a plugin must and mustn't do.
 
 In the code, `AgentSignal` (LogoLightCore) is the command and the message, and
@@ -39,9 +40,9 @@ signal to the running app and exits, before it would start an app (`main.swift`;
 
 `gone` exists for the case the timeouts can't cover well. ZCode has no hook for a session ending, so
 nothing sends it for ZCode: there, an hour after its last signal at most, LogoLight stops keeping the
-Mac awake for a session. An agent that runs once and exits, as `pi -p` does, says `done` and is
-`gone` right after; its finished blinking plays all the same, because `gone` only ends a session that
-was `working` or `waiting`.
+Mac awake for a session. Claude Code's `SessionEnd` and pi's `session_shutdown` send it. An agent
+that runs once and exits, as `pi -p` does, says `done` and is `gone` right after; its finished
+blinking plays all the same, because `gone` only ends a session that was `working` or `waiting`.
 
 ### The blinking
 
@@ -172,8 +173,8 @@ whose logo is dark. That's why the ZCode and pi plugins didn't change when LogoL
 - **The tests**: `AgentSignalTests.swift` has the command, the message, the blinking and what ends
   it, the keep-awake, the lid, a logo switched off, every display asleep, and several sessions at
   once, against a simulated Mac. `ControlLinkTests.swift` has a signal reaching the app with its
-  data. `PluginTests.swift` has the two plugins: their manifests, the hooks, that their versions
-  follow the app's, and the launcher.
+  data. `PluginTests.swift` has the three plugins: their manifests, the hooks, that their versions
+  follow the app's, and the launchers.
 - **The real logo**: `tools/livecheck --signal`, with the lid open or closed. `--display-sleep`
   adds every display asleep: the screen goes dark for about 20 s and comes back by itself. Quit
   LogoLight before it: the app's effects would fight it. It puts the logo back to normal at the end.
