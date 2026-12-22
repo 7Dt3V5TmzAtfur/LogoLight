@@ -135,5 +135,7 @@ agent's way. The three here are small enough to copy: the ZCode and Claude Code 
 Every signal is logged as it reaches the app, with its agent and session:
 
 ```sh
-log stream --info --predicate 'process == "LogoLight" AND category == "signal"'
+/usr/bin/log stream --info --predicate 'process == "LogoLight" AND category == "signal"'
 ```
+
+(`/usr/bin/log`: in zsh, `log` is a shell builtin, and `log stream` fails with "too many arguments".)
